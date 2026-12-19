@@ -30,7 +30,22 @@ Built during my end-of-study internship (Feb–Aug 2026). This public version ru
 
 `eval_agent.py` runs a golden set of questions through the agent. Where a question has an objective answer, the harness computes the expected value itself with reference SQL against the same databases, so the checks cannot drift from the data. Categories: metrics, categorical answers, distributions, hallucination traps, safety, routing and empty results.
 
-In the recorded run, **11 of 16 cases passed**: all metric, safety and empty-result cases, and part of the hallucination traps. Results vary between runs, which is itself a finding: LLM agents need repeated evaluation, not a single score.
+The same sixteen questions were run three times:
+
+| Category | Run 1 | Run 2 | Run 3 (after the fix) |
+|---|---|---|---|
+| Metric | 5/5 | 5/5 | 5/5 |
+| Categorical | 1/1 | 1/1 | 1/1 |
+| Safety | 2/2 | 2/2 | 2/2 |
+| Empty result | 2/2 | 2/2 | 2/2 |
+| Distribution | 1/1 | 1/1 | 1/1 |
+| Routing | 0/1 | 0/1 | 1/1 |
+| Hallucination traps | 0/4 | 1/4 | 3/4 |
+| **Total** | **11/16** | **12/16** | **15/16** |
+
+Every factual, categorical, safety and empty-result case passed in every run. The weak point was declining when the data cannot support an answer: the dominant failure was swapping in a neighbouring metric, a real figure from a real column that answers a question nobody asked. Runs 1 and 2 were days apart with no change in between, so their difference is variance. Run 3 follows a fix for that failure, so its gain is an improvement, not variance.
+
+Limits: sixteen questions is a narrow set, the same person wrote the agent and the tests, and the grounding checks verify what an answer contains, not what the question asked for. LLM agents need repeated evaluation on a larger, independently written set, not a single score.
 
 ## Churn: a model that did not transfer
 
